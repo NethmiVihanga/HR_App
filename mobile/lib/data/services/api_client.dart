@@ -72,6 +72,7 @@ class ApiClient {
             headers: {
               if (token != null) 'Authorization': 'Bearer $token',
               'X-Client': clientName,
+              'ngrok-skip-browser-warning': 'true',
             },
           )
           .timeout(ApiConfig.timeout);
@@ -96,6 +97,8 @@ class ApiClient {
         if (body != null) 'Content-Type': 'application/json',
         if (token != null) 'Authorization': 'Bearer $token',
         'X-Client': clientName,
+        // Free ngrok links show a browser warning page unless asked not to.
+        'ngrok-skip-browser-warning': 'true',
       });
     if (body != null) request.body = jsonEncode(body);
 

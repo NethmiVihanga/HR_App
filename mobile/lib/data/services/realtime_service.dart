@@ -16,8 +16,13 @@ class RealtimeEvent {
   final String? userId;
 }
 
-/// Keeps a WebSocket open to the API and re-broadcasts "something changed"
-/// events. Screens listen and re-fetch, so every device stays in sync.
+/// Re-broadcasts "something changed" events from the API. Screens listen and
+/// re-fetch, so every device stays in sync.
+///
+/// They arrive one of two ways, chosen by the server (see `/api/health`):
+/// a WebSocket kept open to a normal server, or — on serverless hosting,
+/// where nothing can stay connected — silent Firebase messages that
+/// [PushService] passes to [deliver].
 class RealtimeService extends ChangeNotifier {
   final _events = StreamController<RealtimeEvent>.broadcast();
   WebSocketChannel? _channel;
@@ -27,15 +32,50 @@ class RealtimeService extends ChangeNotifier {
   int _attempt = 0;
   bool _connected = false;
   bool _everConnected = false;
+  bool _viaPush = false;
 
   Stream<RealtimeEvent> get events => _events.stream;
   bool get connected => _connected;
+
+  /// True when the server sends changes as silent pushes, not a WebSocket.
+  bool get viaPush => _viaPush;
+  set viaPush(bool value) {
+    if (_viaPush == value) return;
+    _viaPush = value;
+    final token = _token;
+    if (token != null) {
+      _token = null;
+      connect(token);
+    }
+  }
 
   void connect(String token) {
     if (_token == token && (_connected || _channel != null)) return;
     _token = token;
     _attempt = 0;
+    if (_viaPush) {
+      _retry?.cancel();
+      _closeChannel();
+      _setConnected(true);
+      return;
+    }
     _open();
+  }
+
+  /// A silent "something changed" push from the server.
+  void deliver(String type, String? userId) {
+    if (_token == null) return;
+    _events.add(
+      RealtimeEvent(type, userId == null || userId.isEmpty ? null : userId),
+    );
+  }
+
+  /// The app is back on screen. Pushes can be missed while it was in the
+  /// background, so screens refresh (as after a dropped WebSocket).
+  void resumed() {
+    if (_token != null && _viaPush) {
+      _events.add(const RealtimeEvent('reconnected'));
+    }
   }
 
   void disconnect() {

@@ -15,8 +15,12 @@ export function createApp({
   rateLimitPerWindow = 20,
   logRequests = true,
   isProduction = false,
+  live = 'socket',
+  trustProxy,
 }) {
   const app = express();
+  // Behind a host's proxy (Vercel), so rate limits see each person's real IP.
+  if (trustProxy !== undefined) app.set('trust proxy', trustProxy);
 
   app.use(helmet());
   app.use(cors({ origin: corsOrigins }));
@@ -24,7 +28,8 @@ export function createApp({
   if (logRequests) app.use(morgan(isProduction ? 'combined' : 'dev'));
 
   app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', service: 'i4matrixhr-api', time: new Date().toISOString() });
+    // `live` tells the app how live updates arrive: WebSocket or silent push.
+    res.json({ status: 'ok', service: 'i4matrixhr-api', live, time: new Date().toISOString() });
   });
 
   app.use('/api/auth', authRoutes(services, { rateLimitPerWindow }));

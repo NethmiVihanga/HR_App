@@ -19,7 +19,8 @@ Future<void> main() async {
   final client = ApiClient();
   final api = HrApi(client);
   final realtime = RealtimeService();
-  final push = PushService(api);
+  // Silent pushes carry live updates when the API runs serverless.
+  final push = PushService(api)..onLive = realtime.deliver;
   await push.init();
 
   runApp(

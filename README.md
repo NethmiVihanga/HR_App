@@ -162,6 +162,27 @@ flutter run -d chrome          # or an emulator / device
 
 Release builds need an HTTPS API URL. Plain HTTP is allowed only in Android debug builds and on local networks on iOS.
 
+### Hosting (free, no PC needed)
+
+The API runs on **Vercel** (free Hobby plan, no card) as one serverless function in Mumbai (`bom1`, next to Firestore in `asia-south1`):
+
+- Entry: [`backend/api/index.js`](backend/api/index.js), config: [`backend/vercel.json`](backend/vercel.json). Secrets (`.env` values and the Firebase key as base64 `FIREBASE_SERVICE_ACCOUNT_JSON`) are Vercel environment variables; [`backend/.vercelignore`](backend/.vercelignore) keeps them out of the upload.
+- Serverless functions cannot hold WebSockets, so live updates go out as **silent FCM data messages** ([`push-hub.js`](backend/src/realtime/push-hub.js)). `/api/health` reports `live: "push"` and the app switches to listening for them; it also refreshes when brought back to the screen.
+- Emails and pushes sent after a response are kept alive with Vercel's `waitUntil` ([`background.js`](backend/src/utils/background.js)).
+
+Deploy and build the APK:
+
+```bash
+cd backend
+npx vercel@latest deploy --prod
+cd ../mobile
+flutter build apk --release --dart-define=API_BASE_URL=https://i4matrixhr-api.vercel.app
+```
+
+The normal server (`npm run dev` / `npm start`) still works for local development with WebSocket live updates. As a fallback host, [`backend/scripts/qa-server.ps1`](backend/scripts/qa-server.ps1) runs the API on a PC behind a free ngrok link.
+
+Vercel's Hobby plan is meant for non-commercial use; for day-to-day company use move to Vercel Pro or Google Cloud Run (same code, `npm start`).
+
 ### Code map
 
 ```

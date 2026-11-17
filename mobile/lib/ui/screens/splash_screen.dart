@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../../app/router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/services/hr_api.dart';
+import '../../data/services/realtime_service.dart';
 import '../../state/auth_controller.dart';
 import '../widgets/brand_logo.dart';
 import '../widgets/kit.dart' show SoftGlow;
@@ -35,13 +36,21 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<void> _boot() async {
     final auth = context.read<AuthController>();
     final api = context.read<HrApi>();
+    final realtime = context.read<RealtimeService>();
     // If the server is waking up (free hosting), say so instead of looking
     // frozen.
     final slow = Timer(const Duration(seconds: 4), () {
       if (mounted) setState(() => _slow = true);
     });
     await Future.wait([
-      api.wakeServer().then((_) => auth.restoreSession()).catchError((_) {}),
+      api
+          .wakeServer()
+          .then((health) {
+            // How live updates arrive from this server (socket or push).
+            realtime.viaPush = health?['live'] == 'push';
+            return auth.restoreSession();
+          })
+          .catchError((_) {}),
       Future<void>.delayed(_minDisplay),
     ]);
     slow.cancel();

@@ -1,3 +1,5 @@
+import { inBackground } from '../utils/background.js';
+
 /**
  * Who hears about what. Wraps the actions that matter so the right people get
  * an in-app notification and a phone push (sent in the background, so the
@@ -13,7 +15,7 @@
  *   HR corrects attendance         → that employee
  */
 export function wireNotifications({ notifications: n, leave, letters, payroll, holidays, announcements, attendance, auth }) {
-  const later = (fn) => void Promise.resolve().then(fn).catch(() => {});
+  const later = (fn) => void inBackground(fn, 'notify');
   const nice = (ymd) =>
     new Date(`${ymd}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const range = (a, b) => (a === b ? nice(a) : `${nice(a)} - ${nice(b)}`);

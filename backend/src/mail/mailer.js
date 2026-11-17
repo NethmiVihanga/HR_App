@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import nodemailer from 'nodemailer';
 
 import { AppError } from '../utils/app-error.js';
+import { inBackground } from '../utils/background.js';
 
 const LOGO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../assets/email-logo.png');
 const logoAttachment = { filename: 'i4matrix.png', path: LOGO, cid: 'i4m-logo' };
@@ -59,5 +60,5 @@ export async function sendOrFail(mailer, message) {
 
 /** Sends a notification in the background; a failure never breaks the request. */
 export function sendQuietly(mailer, message) {
-  mailer.send(message).catch((err) => console.error('[mail] notification failed:', err.message));
+  inBackground(() => mailer.send(message), 'mail');
 }

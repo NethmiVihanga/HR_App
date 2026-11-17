@@ -1,3 +1,4 @@
+import { inBackground } from '../utils/background.js';
 import { AppError } from '../utils/app-error.js';
 
 const HISTORY_DAYS = 30;
@@ -31,9 +32,12 @@ export function createChatService({ store, hub, clock, users, notifications }) {
     };
     const id = await store.create('chatMessages', null, message);
     hub.publish('chat', { audience: 'all' });
-    notifications
-      ?.pushToEveryone({ type: 'chat', title: `${user.fullName} · Team chat`, body }, { except: user.id })
-      .catch(() => {});
+    if (notifications) {
+      inBackground(
+        () => notifications.pushToEveryone({ type: 'chat', title: `${user.fullName} · Team chat`, body }, { except: user.id }),
+        'chat push',
+      );
+    }
     return { id, ...message };
   }
 

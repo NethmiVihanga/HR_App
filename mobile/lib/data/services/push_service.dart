@@ -24,6 +24,10 @@ class PushService {
   StreamSubscription<String>? _refresh;
   StreamSubscription<RemoteMessage>? _foreground;
 
+  /// Receives silent "something changed" messages (live updates on
+  /// serverless hosting). They never show in the notification shade.
+  void Function(String type, String? userId)? onLive;
+
   /// Same id the server uses, so pushes and local notifications share it.
   static const channel = AndroidNotificationChannel(
     'i4matrix_updates',
@@ -49,7 +53,7 @@ class PushService {
             AndroidFlutterLocalNotificationsPlugin
           >()
           ?.createNotificationChannel(channel);
-      _foreground = FirebaseMessaging.onMessage.listen(_showWhileOpen);
+      _foreground = FirebaseMessaging.onMessage.listen(_onMessage);
       _ready = true;
     } catch (e) {
       debugPrint('Push notifications unavailable: $e');
@@ -84,6 +88,18 @@ class PushService {
     try {
       await FirebaseMessaging.instance.deleteToken();
     } catch (_) {}
+  }
+
+  void _onMessage(RemoteMessage message) {
+    final data = message.data;
+    if (data['live'] == '1') {
+      final type = data['type'];
+      if (type is String && type.isNotEmpty) {
+        onLive?.call(type, data['userId'] as String?);
+      }
+      return;
+    }
+    _showWhileOpen(message);
   }
 
   void _showWhileOpen(RemoteMessage message) {

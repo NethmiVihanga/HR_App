@@ -184,13 +184,22 @@ class HrApi {
   );
 
   /// Wakes the server if it is asleep (free hosting); true once it answers.
-  Future<bool> wakeServer() async {
+  /// Waits until the server answers (a sleeping host can take a while) and
+  /// returns its health report, or null if it never answered.
+  Future<Json?> wakeServer() async {
     final deadline = DateTime.now().add(ApiConfig.wakeTimeout);
     while (DateTime.now().isBefore(deadline)) {
-      if (await _api.getBytes('/api/health') != null) return true;
+      final bytes = await _api.getBytes('/api/health');
+      if (bytes != null) {
+        try {
+          return jsonDecode(utf8.decode(bytes)) as Json;
+        } catch (_) {
+          return const {};
+        }
+      }
       await Future<void>.delayed(const Duration(seconds: 2));
     }
-    return false;
+    return null;
   }
 
   // ---- Team chat ------------------------------------------------------------

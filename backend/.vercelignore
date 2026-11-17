@@ -1,0 +1,11 @@
+# Secrets live in Vercel's environment variables, never in the upload.
+.env
+.env.*
+!.env.example
+serviceAccountKey.json
+*-firebase-adminsdk-*.json
+render-secrets.txt
+
+node_modules
+test
+*.log
