@@ -1,0 +1,52 @@
+# Render Blueprint: the i4MatrixHR API as a free web service.
+# Render → New → Blueprint → pick this repository. Values marked
+# "sync: false" are asked for once in the Render dashboard (secrets).
+services:
+  - type: web
+    name: i4matrixhr-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DB_DRIVER
+        value: firestore
+      - key: FIREBASE_PROJECT_ID
+        value: i4matrixhr-bfff0
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: BCRYPT_ROUNDS
+        value: "12"
+      - key: AUTH_RATE_LIMIT
+        value: "20"
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: LOGIN_ALERTS
+        value: "true"
+      - key: MAIL_DRIVER
+        value: smtp
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "465"
+      - key: SMTP_SECURE
+        value: "true"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: ADMIN_SIGNUP_CODE
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false

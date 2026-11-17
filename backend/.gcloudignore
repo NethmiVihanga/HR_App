@@ -1,0 +1,12 @@
+# Files Cloud Run does not need (and secrets that must never be uploaded).
+.gcloudignore
+.git
+.gitignore
+node_modules/
+test/
+scripts/
+.env
+.env.*
+!.env.example
+serviceAccountKey.json
+*.log

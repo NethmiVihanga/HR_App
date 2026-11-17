@@ -1,0 +1,79 @@
+name: i4matrix_hr
+description: "i4Matrix HR mobile app"
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  provider: ^6.1.5+1
+  http: ^1.6.0
+  flutter_secure_storage: ^11.2.0
+  flutter_animate: ^4.5.2
+  intl: ^0.20.3
+  web_socket_channel: ^3.0.3
+  phone_numbers_parser: ^9.0.29
+  phosphor_flutter: ^2.1.0
+  pdf: ^3.12.0
+  printing: ^5.14.3
+  firebase_core: ^5.1.0
+  firebase_messaging: ^17.0.1
+  flutter_local_notifications: ^22.3.3
+  image_picker: ^1.2.4
+  image: ">=4.5.0 <5.0.0"
+
+# pdf 3.12 caps `archive` below 4.1, but image 4.11+ calls an archive 4.1 API
+# (ZLibDecoder.decodeLazy) and fails to compile. 4.10.1 works with both.
+# Remove once pdf allows archive >= 4.1 for this Dart SDK.
+dependency_overrides:
+  image: 4.10.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/fonts/OFL.txt
+
+  # Bundled so every screen uses Poppins from the first frame, even offline.
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+        - asset: assets/fonts/Poppins-Italic.ttf
+          style: italic
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Poppins-ExtraBold.ttf
+          weight: 800
+
+# Run `dart run flutter_launcher_icons` after changing the icon artwork.
+flutter_launcher_icons:
+  image_path: "assets/icon/app_icon.png"
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
+  adaptive_icon_foreground_inset: 0   # the artwork already sits inside the safe zone
+  min_sdk_android: 21
+  web:
+    generate: true
+    image_path: "assets/icon/app_icon.png"
+    background_color: "#FFFFFF"
+    theme_color: "#1E88C7"

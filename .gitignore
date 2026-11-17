@@ -1,0 +1,16 @@
+# Secrets — never commit
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/serviceAccountKey.json
+backend/render-secrets.txt
+**/*-firebase-adminsdk-*.json
+
+# Dependencies and build output
+node_modules/
+mobile/build/
+mobile/.dart_tool/
+mobile/android/local.properties
+mobile/android/.gradle/
+*.apk
+*.log

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1084334813745",
+    "project_id": "i4matrixhr-bfff0",
+    "storage_bucket": "i4matrixhr-bfff0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1084334813745:android:082eff4187fb279c8e9b10",
+        "android_client_info": {
+          "package_name": "com.i4matrix.i4matrix_hr"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDbYmhvYX-KwkibSCDdSfn6fq2wv514rCw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

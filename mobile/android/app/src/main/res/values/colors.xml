@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- Launch screen: matches the Flutter splash so there is no white flash. -->
+    <color name="splash_navy">#0A2C4E</color>
+    <color name="notification_blue">#1E88C7</color>
+</resources>
